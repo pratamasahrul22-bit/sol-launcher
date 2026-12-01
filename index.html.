@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOL LAUNCHER | Solana Token Creator</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b14;color:#f5f5fa;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:20px;background:#111526;
+ border-bottom:1px solid #272d45;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap
+}
+.logo{font-size:21px;font-weight:800;color:#a78bfa}
+button{
+ border:0;border-radius:10px;padding:13px 17px;
+ font-weight:bold;cursor:pointer
+}
+.connect{background:#a78bfa;color:#100b20}
+main{max-width:950px;margin:auto;padding:22px}
+.hero{
+ padding:28px 20px;background:linear-gradient(130deg,#211849,#10172d);
+ border:1px solid #39315e;border-radius:18px;margin-bottom:22px
+}
+h1{font-size:32px;margin:8px 0}
+.muted{color:#a7adc2;line-height:1.6}
+.badge{
+ display:inline-block;background:#153a32;color:#70e6b2;
+ padding:7px 12px;border-radius:20px;font-size:12px
+}
+.grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:14px;margin:20px 0
+}
+.card{
+ background:#121728;border:1px solid #292f48;
+ padding:18px;border-radius:14px
+}
+.card h3{margin-top:0}
+label{display:block;margin:14px 0 7px;color:#cbd0e1}
+input,textarea,select{
+ width:100%;padding:13px;border-radius:9px;
+ background:#090e1c;color:white;
+ border:1px solid #343b54;font-size:15px
+}
+textarea{min-height:85px;resize:vertical}
+.full{width:100%;background:#9d83ff;color:#100b20;margin-top:18px}
+.secondary{background:#252c43;color:white}
+.result{
+ margin-top:16px;padding:15px;background:#0a1020;
+ border-radius:10px;word-break:break-word
+}
+footer{text-align:center;padding:25px;color:#858ba0}
+@media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">◈ SOL LAUNCHER</div>
+ <button class="connect" id="connect">Connect Phantom</button>
+</header>
+
+<main>
+ <section class="hero">
+  <span class="badge">SOLANA MAINNET</span>
+  <h1>Create Your Token</h1>
+  <p class="muted">
+   Create and manage your Solana token from one dashboard.
+   Transparent. Secure. Simple.
+  </p>
+  <p id="walletStatus" class="muted">Wallet belum terhubung</p>
+ </section>
+
+ <div class="grid">
+  <div class="card">
+   <h3>01 / Network</h3>
+   <p class="muted">Solana Mainnet Beta</p>
+   <p class="muted">Token standard: SPL Token</p>
+  </div>
+  <div class="card">
+   <h3>02 / Wallet</h3>
+   <p class="muted" id="walletAddress">Belum terkoneksi</p>
+  </div>
+ </div>
+
+ <section class="card">
+  <h2>Token Creator</h2>
+  <p class="muted">Isi informasi token untuk membuat preview.</p>
+
+  <label>Token Name</label>
+  <input id="tokenName" placeholder="Contoh: SOLAPAW">
+
+  <label>Token Symbol</label>
+  <input id="symbol" placeholder="Contoh: PAW" maxlength="10">
+
+  <label>Total Supply</label>
+  <input id="supply" type="number" min="1" placeholder="1000000000">
+
+  <label>Decimals</label>
+  <select id="decimals">
+   <option value="9">9</option>
+   <option value="6" selected>6</option>
+   <option value="0">0</option>
+  </select>
+
+  <label>Description</label>
+  <textarea id="description" placeholder="Deskripsi token..."></textarea>
+
+  <button class="full" id="preview">Generate Token Preview</button>
+  <div class="result" id="result" hidden></div>
+ </section>
+
+ <section class="card" style="margin-top:20px">
+  <h3>Launch Status</h3>
+  <p class="muted">
+   Tahap 1: Website dashboard aktif.<br>
+   Tahap 2: Wallet integration.<br>
+   Tahap 3: Token creation transaction.<br>
+   Tahap 4: Mainnet launch.
+  </p>
+  <p class="badge">Preview Mode – No Transaction</p>
+ </section>
+
+ <section class="card" style="margin-top:20px">
+  <h3>Solana Explorer</h3>
+  <a href="https://explorer.solana.com/"
+     target="_blank" style="color:#a78bfa">
+     Open Solana Explorer ↗
+  </a>
+ </section>
+</main>
+
+<footer>
+ SOL LAUNCHER © 2026<br>
+ Built for Solana Ecosystem
+</footer>
+
+<script>
+let wallet = null;
+
+document.getElementById("connect").onclick = async () => {
+ const provider = window.phantom?.solana || window.solana;
+
+ if (!provider || !provider.isPhantom) {
+   alert("Buka website melalui Phantom Browser atau instal Phantom.");
+   return;
+ }
+
+ try {
+   const response = await provider.connect();
+   wallet = response.publicKey.toString();
+
+   document.getElementById("walletStatus").textContent =
+     "Wallet connected";
+   document.getElementById("walletAddress").textContent =
+     wallet.slice(0,6) + "..." + wallet.slice(-6);
+
+   document.getElementById("connect").textContent = "Connected";
+ } catch (error) {
+   alert("Koneksi wallet dibatalkan.");
+ }
+};
+
+document.getElementById("preview").onclick = () => {
+ const name = document.getElementById("tokenName").value.trim();
+ const symbol = document.getElementById("symbol").value.trim();
+ const supply = document.getElementById("supply").value;
+ const decimals = document.getElementById("decimals").value;
+ const description = document.getElementById("description").value;
+
+ if (!name || !symbol || !supply || Number(supply) <= 0) {
+   alert("Lengkapi nama, simbol, dan supply token.");
+   return;
+ }
+
+ const result = document.getElementById("result");
+ result.hidden = false;
+ result.replaceChildren();
+
+ const title = document.createElement("h3");
+ title.textContent = name + " ($" + symbol + ")";
+ const details = document.createElement("p");
+ details.textContent =
+   "Supply: " + Number(supply).toLocaleString("en-US") +
+   " | Decimals: " + decimals;
+ const desc = document.createElement("p");
+ desc.textContent = description || "No description";
+ const status = document.createElement("p");
+ status.textContent = "Preview only – no token created.";
+
+ result.append(title, details, desc, status);
+};
+</script>
+</body>
+</html>
